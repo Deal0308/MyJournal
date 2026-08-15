@@ -14,14 +14,17 @@ struct AddEntryView: View {
     @AppStorage(PreferenceKey.defaultCategory) private var defaultCategoryRawValue = PreferenceDefaults.defaultCategory
     @AppStorage(PreferenceKey.journalTheme) private var themeRawValue = PreferenceDefaults.journalTheme
     @AppStorage(PreferenceKey.journalTextSize) private var textSizeRawValue = PreferenceDefaults.journalTextSize
+    @AppStorage(PreferenceKey.journalFontStyle) private var fontStyleRawValue = PreferenceDefaults.journalFontStyle
     @AppStorage(PreferenceKey.hapticsEnabled) private var hapticsEnabled = PreferenceDefaults.hapticsEnabled
     @AppStorage(PreferenceKey.showWordCount) private var showWordCount = PreferenceDefaults.showWordCount
     @AppStorage(PreferenceKey.showCharacterCount) private var showCharacterCount = PreferenceDefaults.showCharacterCount
+    @AppStorage(PreferenceKey.writingAssistantEnabled) private var writingAssistantEnabled = PreferenceDefaults.writingAssistantEnabled
 
     @State private var title = ""
     @State private var entryBody = ""
     @State private var category = JournalCategory.personal
     @State private var isFavorite = false
+    @State private var showingWritingAssistant = false
 
     @FocusState private var focusedField: Field?
 
@@ -36,6 +39,10 @@ struct AddEntryView: View {
 
     private var textSize: JournalTextSize {
         JournalTextSize(rawValue: textSizeRawValue) ?? .standard
+    }
+
+    private var fontStyle: JournalFontStyle {
+        JournalFontStyle(rawValue: fontStyleRawValue) ?? .system
     }
 
     private var trimmedTitle: String {
@@ -81,6 +88,10 @@ struct AddEntryView: View {
                     metadataRow
 
                     VStack(alignment: .leading, spacing: 9) {
+                        if writingAssistantEnabled {
+                            assistantButton
+                        }
+
                         TextEditor(text: $entryBody)
                             .font(textSize.editorFont)
                             .lineSpacing(5)
@@ -154,6 +165,16 @@ struct AddEntryView: View {
                     }
                 }
             }
+            .sheet(isPresented: $showingWritingAssistant) {
+                WritingAssistantView(
+                    bodyText: $entryBody,
+                    titleText: title,
+                    theme: theme,
+                    textSize: textSize,
+                    fontStyle: fontStyle,
+                    hapticsEnabled: hapticsEnabled
+                )
+            }
             .onAppear {
                 category = JournalCategory(rawValue: defaultCategoryRawValue) ?? .personal
                 focusedField = .title
@@ -194,6 +215,21 @@ struct AddEntryView: View {
                 Capsule()
                     .stroke(Color.primary.opacity(0.05), lineWidth: 0.5)
             }
+    }
+
+    private var assistantButton: some View {
+        Button {
+            showingWritingAssistant = true
+        } label: {
+            Label("Assist", systemImage: "sparkles")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.color)
+        .accessibilityLabel("Open Writing Assistant")
     }
 
     private var favoriteButton: some View {

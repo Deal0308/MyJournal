@@ -17,11 +17,20 @@ struct SettingsView: View {
     @AppStorage(PreferenceKey.defaultCategory) private var defaultCategory = PreferenceDefaults.defaultCategory
     @AppStorage(PreferenceKey.showWordCount) private var showWordCount = PreferenceDefaults.showWordCount
     @AppStorage(PreferenceKey.showCharacterCount) private var showCharacterCount = PreferenceDefaults.showCharacterCount
+    @AppStorage(PreferenceKey.writingAssistantEnabled) private var writingAssistantEnabled = PreferenceDefaults.writingAssistantEnabled
 
     @State private var showingResetConfirmation = false
 
     private var appVersion: String {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0"
+    }
+
+    private var assistantAvailability: WritingAssistantAvailability {
+        JournalWritingAssistant.availability
+    }
+
+    private var assistantAvailabilityText: String {
+        assistantAvailability.isAvailable ? "Available" : "Unavailable"
     }
 
     var body: some View {
@@ -79,6 +88,14 @@ struct SettingsView: View {
             Section("Writing") {
                 Toggle("Show Word Count", isOn: $showWordCount)
                 Toggle("Show Character Count", isOn: $showCharacterCount)
+                Toggle("Enable Writing Assistant", isOn: $writingAssistantEnabled)
+
+                if writingAssistantEnabled {
+                    LabeledContent("Apple Intelligence", value: assistantAvailabilityText)
+                        .font(.subheadline)
+                        .foregroundStyle(assistantAvailability.isAvailable ? .primary : .secondary)
+                }
+
                 Toggle("Haptic Feedback", isOn: $hapticsEnabled)
             }
 
@@ -132,6 +149,7 @@ struct SettingsView: View {
         defaultCategory = PreferenceDefaults.defaultCategory
         showWordCount = PreferenceDefaults.showWordCount
         showCharacterCount = PreferenceDefaults.showCharacterCount
+        writingAssistantEnabled = PreferenceDefaults.writingAssistantEnabled
     }
 }
 

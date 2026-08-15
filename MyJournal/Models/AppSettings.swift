@@ -23,6 +23,7 @@ enum PreferenceKey {
     static let defaultCategory = "defaultCategory"
     static let showWordCount = "showWordCount"
     static let showCharacterCount = "showCharacterCount"
+    static let writingAssistantEnabled = "writingAssistantEnabled"
 }
 
 enum JournalLayout: String, CaseIterable, Identifiable {
@@ -506,4 +507,5 @@ enum PreferenceDefaults {
     static let defaultCategory = JournalCategory.personal.rawValue
     static let showWordCount = true
     static let showCharacterCount = false
+    static let writingAssistantEnabled = true
 }

@@ -15,11 +15,14 @@ struct EntryDetailView: View {
 
     @AppStorage(PreferenceKey.journalTheme) private var themeRawValue = PreferenceDefaults.journalTheme
     @AppStorage(PreferenceKey.journalTextSize) private var textSizeRawValue = PreferenceDefaults.journalTextSize
+    @AppStorage(PreferenceKey.journalFontStyle) private var fontStyleRawValue = PreferenceDefaults.journalFontStyle
     @AppStorage(PreferenceKey.hapticsEnabled) private var hapticsEnabled = PreferenceDefaults.hapticsEnabled
     @AppStorage(PreferenceKey.showWordCount) private var showWordCount = PreferenceDefaults.showWordCount
     @AppStorage(PreferenceKey.showCharacterCount) private var showCharacterCount = PreferenceDefaults.showCharacterCount
+    @AppStorage(PreferenceKey.writingAssistantEnabled) private var writingAssistantEnabled = PreferenceDefaults.writingAssistantEnabled
 
     @State private var showingDeleteConfirmation = false
+    @State private var showingWritingAssistant = false
     @FocusState private var focusedField: Field?
 
     private enum Field {
@@ -33,6 +36,10 @@ struct EntryDetailView: View {
 
     private var textSize: JournalTextSize {
         JournalTextSize(rawValue: textSizeRawValue) ?? .standard
+    }
+
+    private var fontStyle: JournalFontStyle {
+        JournalFontStyle(rawValue: fontStyleRawValue) ?? .system
     }
 
     private var categoryColor: Color {
@@ -57,6 +64,10 @@ struct EntryDetailView: View {
                 metadataRow
 
                 VStack(alignment: .leading, spacing: 9) {
+                    if writingAssistantEnabled {
+                        assistantButton
+                    }
+
                     TextEditor(text: $entry.body)
                         .font(textSize.editorFont)
                         .lineSpacing(5)
@@ -116,6 +127,16 @@ struct EntryDetailView: View {
                 }
             }
         }
+        .sheet(isPresented: $showingWritingAssistant) {
+            WritingAssistantView(
+                bodyText: $entry.body,
+                titleText: entry.title,
+                theme: theme,
+                textSize: textSize,
+                fontStyle: fontStyle,
+                hapticsEnabled: hapticsEnabled
+            )
+        }
         .confirmationDialog(
             "Delete this entry?",
             isPresented: $showingDeleteConfirmation,
@@ -165,6 +186,21 @@ struct EntryDetailView: View {
                 Capsule()
                     .stroke(Color.primary.opacity(0.05), lineWidth: 0.5)
             }
+    }
+
+    private var assistantButton: some View {
+        Button {
+            showingWritingAssistant = true
+        } label: {
+            Label("Assist", systemImage: "sparkles")
+                .font(.caption.weight(.semibold))
+                .padding(.horizontal, 10)
+                .padding(.vertical, 7)
+                .background(Color(.secondarySystemGroupedBackground), in: Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(theme.color)
+        .accessibilityLabel("Open Writing Assistant")
     }
 
     private var favoriteButton: some View {
