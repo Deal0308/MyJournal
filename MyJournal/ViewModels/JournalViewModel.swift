@@ -87,20 +87,20 @@ final class JournalViewModel {
         let hour = Calendar.current.component(.hour, from: .now)
         switch hour {
         case 5..<12:
-            "Good morning"
+            return "Good morning"
         case 12..<17:
-            "Good afternoon"
+            return "Good afternoon"
         default:
-            "Good evening"
+            return "Good evening"
         }
     }
 
     var sortLabel: String {
         switch sortOrder {
         case .newest:
-            "Newest First"
+            return "Newest First"
         case .oldest:
-            "Oldest First"
+            return "Oldest First"
         }
     }
 
